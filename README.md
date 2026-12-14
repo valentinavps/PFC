@@ -42,32 +42,6 @@ pip install -r requirements.txt
 
 No Colab, torch, scikit-learn e matplotlib já vêm instalados; basta `pip install -q pyyaml scikit-image tqdm`.
 
-## Como rodar (da raiz do projeto, nesta ordem)
-
-```bash
-python -m src.data.preprocess                    # índice, grupos e divisão -> data/processed/index_A_s42.csv
-python -m src.train --all-folds                  # ResNet18 nas 5 dobras -> outputs/checkpoints/ (use GPU)
-python -m src.evaluate                           # métricas val e teste -> outputs/results/
-python -m src.baselines                          # majoritária e SVM -> outputs/baselines/
-python -m src.explain --fold 0 --split test --per-class 4   # Grad-CAM -> outputs/figures/gradcam/
 ```
 
-Opções úteis: `--seed N` em todos os scripts; `python -m src.train --fold k` treina uma dobra só;
-`python -m src.baselines --limit 200` roda numa amostra (só para testar, salva em `outputs/baselines/limit200/`).
-Testes: `python -m tests.test_explain`.
 
-A tabela `outputs/baselines/summary_A_s42.csv` reúne majoritária, SVM e (se `src.evaluate` já tiver rodado) ResNet18:
-média ± desvio nas 5 dobras de validação e o valor no teste. No teste, os baselines são treinados uma vez em todo o
-desenvolvimento; a ResNet é a média dos 5 checkpoints das dobras (coluna `test_protocol`).
-
-## Decisões de projeto
-
-1. **dHash** agrupa quadros quase idênticos (distância de Hamming ≤ `dedup_threshold`), e cada grupo fica inteiro de um só lado da divisão.
-2. **StratifiedGroupKFold** divide por grupo mantendo a proporção das classes.
-3. **Teste isolado de 20%** (cenário A), separado antes de tudo e nunca usado para escolher hiperparâmetros; os 80% restantes formam 5 dobras.
-4. **Perda ponderada** pelo inverso da frequência das classes (calculada só no treino de cada dobra); no SVM, `class_weight="balanced"`.
-5. **Métricas principais: F1 macro e acurácia balanceada**, que não são dominadas pelas classes majoritárias.
-
-## Onde treinar
-
-O treino da CNN é feito no **Google Colab (GPU T4)** com `notebooks/colab.ipynb`; o computador local serve só para escrever código e fazer testes pequenos em CPU. Copie `outputs/` para o Drive ao fim de cada sessão, pois `/content` é apagado quando a sessão reinicia.
