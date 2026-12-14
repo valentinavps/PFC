@@ -15,6 +15,8 @@ data/raw/*
 data/processed/*
 outputs/checkpoints/*
 outputs/results/*
+outputs/baselines/*
+outputs/figures/*
 !**/.gitkeep
 
 # IDE / SO

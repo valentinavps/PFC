@@ -5,6 +5,8 @@ paths:
   processed_dir: data/processed
   checkpoints_dir: outputs/checkpoints
   results_dir: outputs/results
+  baselines_dir: outputs/baselines
+  figures_dir: outputs/figures
 
 scenario: A
 
@@ -46,3 +48,16 @@ classical:
   lbp_points: 8
   lbp_radius: 1
   feature_size: 128
+  hog_orientations: 9
+  hog_block: 2
+  glcm_distances: [1, 2]
+  glcm_angles: [0, 45, 90, 135]
+  glcm_levels: 64
+  svm:
+    C: 10.0
+    gamma: scale
+
+explain:
+  fold: 0
+  split: test
+  per_class: 4
